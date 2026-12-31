@@ -293,6 +293,7 @@ const INITIAL_TRAINS = [
   },
 ];
 
+// Built with JSON.stringify and array join() so no backticks are needed inside strings
 const MERN_EXPORT_FILES = [
   {
     path: 'server/package.json',
@@ -420,15 +421,24 @@ const MERN_EXPORT_FILES = [
       "const Station = require('./models/Station');",
       "const Train = require('./models/Train');",
       '',
+      'const STATIONS = ' + JSON.stringify(INITIAL_STATIONS, null, 2) + ';',
+      '',
+      'const TRAINS = ' + JSON.stringify(INITIAL_TRAINS.slice(0, 2), null, 2) + ';',
+      '',
       'async function run() {',
       '  await mongoose.connect(process.env.MONGO_URI);',
       '  await Station.deleteMany({});',
       '  await Train.deleteMany({});',
-      '  console.log("Seeded MongoDB collections");',
+      '  await Station.insertMany(STATIONS);',
+      '  await Train.insertMany(TRAINS);',
+      "  console.log('Seeded', STATIONS.length, 'stations and', TRAINS.length, 'trains');",
       '  process.exit(0);',
       '}',
       '',
-      'run().catch((err) => { console.error(err); process.exit(1); });',
+      'run().catch((err) => {',
+      '  console.error(err);',
+      '  process.exit(1);',
+      '});',
     ].join('\n'),
   },
   {
@@ -441,24 +451,111 @@ const MERN_EXPORT_FILES = [
       "const mongoose = require('mongoose');",
       "require('dotenv').config();",
       '',
+      "const Train = require('./models/Train');",
+      "const Station = require('./models/Station');",
+      "const ChatMessage = require('./models/ChatMessage');",
+      '',
       'const app = express();',
       'const server = http.createServer(app);',
-      'const io = new Server(server, { cors: { origin: process.env.CLIENT_ORIGIN || "*" } });',
+      'const io = new Server(server, {',
+      "  cors: { origin: process.env.CLIENT_ORIGIN || '*' },",
+      '});',
+      '',
       'app.use(cors());',
       'app.use(express.json());',
       '',
-      "app.get('/api/health', (req, res) => res.json({ ok: true }));",
+      'if (process.env.MONGO_URI) {',
+      '  mongoose',
+      '    .connect(process.env.MONGO_URI)',
+      "    .then(() => console.log('MongoDB connected'))",
+      "    .catch((err) => console.error('MongoDB connection error:', err));",
+      '}',
+      '',
+      "app.get('/api/health', (req, res) => {",
+      "  res.json({ ok: true, service: 'train-khuji-api', db: mongoose.connection.readyState === 1 });",
+      '});',
+      '',
+      "app.get('/api/stations', async (req, res) => {",
+      '  const stations = await Station.find().sort({ nameEn: 1 }).lean();',
+      '  res.json(stations);',
+      '});',
+      '',
+      "app.get('/api/trains', async (req, res) => {",
+      '  const { q, from, to } = req.query;',
+      '  let trains = await Train.find({ active: true }).lean();',
+      '  if (q) {',
+      '    const s = q.toLowerCase();',
+      '    trains = trains.filter(',
+      '      (t) =>',
+      '        t.nameEn.toLowerCase().includes(s) ||',
+      '        t.nameBn.includes(s) ||',
+      '        t.number.includes(s)',
+      '    );',
+      '  }',
+      '  if (from) trains = trains.filter((t) => t.stops.some((st) => st.stationId === from));',
+      '  if (to) trains = trains.filter((t) => t.stops.some((st) => st.stationId === to));',
+      '  res.json(trains);',
+      '});',
+      '',
+      "app.get('/api/trains/:trainId/chat', async (req, res) => {",
+      '  const messages = await ChatMessage.find({ trainId: req.params.trainId })',
+      '    .sort({ createdAt: 1 })',
+      '    .limit(100)',
+      '    .lean();',
+      '  res.json(messages);',
+      '});',
+      '',
+      "io.on('connection', (socket) => {",
+      "  socket.on('subscribe:train', (trainId) => socket.join('train:' + trainId));",
+      '',
+      "  socket.on('chat:send', async ({ trainId, author, badge, text }) => {",
+      '    if (!text || !text.trim()) return;',
+      '    const saved = await ChatMessage.create({',
+      '      trainId,',
+      "      author: author || 'Passenger',",
+      "      badge: badge || 'following',",
+      '      text: text.trim(),',
+      '    });',
+      "    io.to('train:' + trainId).emit('chat:new', saved);",
+      '  });',
+      '',
+      "  socket.on('gps:update', async ({ trainId, progress, speedKmh }) => {",
+      '    const updated = await Train.findOneAndUpdate(',
+      '      { id: trainId },',
+      '      { progress, speedKmh, lastUpdatedAt: new Date() },',
+      '      { new: true }',
+      '    );',
+      "    if (updated) io.emit('train:updated', updated);",
+      '  });',
+      '});',
       '',
       'const PORT = process.env.PORT || 5000;',
-      'server.listen(PORT, () => console.log("Train Khuji API running on :" + PORT));',
+      "server.listen(PORT, () => console.log('Train Khuji API running on :' + PORT));",
     ].join('\n'),
   },
   {
     path: 'client/src/services/api.js',
     content: [
       "import { io } from 'socket.io-client';",
+      '',
       "export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';",
       'export const socket = io(API_URL, { autoConnect: true });',
+      '',
+      "export async function fetchTrains({ q = '', from = '', to = '' } = {}) {",
+      '  const params = new URLSearchParams();',
+      "  if (q) params.set('q', q);",
+      "  if (from) params.set('from', from);",
+      "  if (to) params.set('to', to);",
+      "  const res = await fetch(API_URL + '/api/trains?' + params.toString());",
+      "  if (!res.ok) throw new Error('Failed to load trains');",
+      '  return res.json();',
+      '}',
+      '',
+      'export async function fetchChat(trainId) {',
+      "  const res = await fetch(API_URL + '/api/trains/' + trainId + '/chat');",
+      "  if (!res.ok) throw new Error('Failed to load chat');",
+      '  return res.json();',
+      '}',
     ].join('\n'),
   },
   {
@@ -468,6 +565,10 @@ const MERN_EXPORT_FILES = [
         name: 'train-khuji-client',
         private: true,
         version: '1.0.0',
+        scripts: {
+          dev: 'vite',
+          build: 'vite build',
+        },
         dependencies: {
           'lucide-react': '^0.453.0',
           react: '^18.3.1',
@@ -478,120 +579,4 @@ const MERN_EXPORT_FILES = [
       null,
       2
     ),
-  },
-  {
-    path: 'README.md',
-    content: '# Train Khuji (MERN)\nYour train. Your journey. In your view.',
-  },
-];
-
-/* ============================================================================
- * SECTION 2: UTILITY HELPERS (including getHaltText)
- * ========================================================================== */
-
-function parseTimeToMin(str) {
-  if (!str || str === '—' || !str.includes(':')) return null;
-  const [h, m] = str.split(':').map(Number);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  return h * 60 + m;
-}
-
-function getHaltText(arr, dep) {
-  const a = parseTimeToMin(arr);
-  const d = parseTimeToMin(dep);
-  if (a === null || d === null) return '—';
-  let diff = d - a;
-  if (diff < 0) diff += 1440;
-  return `${diff}m`;
-}
-
-function formatDuration(min, lang = 'en') {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return lang === 'bn' ? `${h}ঘ ${m}মি` : `${h}h ${m}m`;
-}
-
-function formatFreshness(sec, lang = 'en') {
-  if (sec < 60) return lang === 'bn' ? `${sec} সেকেন্ড আগে` : `${sec}s ago`;
-  const min = Math.floor(sec / 60);
-  if (min < 60) return lang === 'bn' ? `${min} মিনিট আগে` : `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  return lang === 'bn' ? `${hr} ঘণ্টা আগে` : `${hr}h ago`;
-}
-
-function interpolateTrainPosition(train, stationMap) {
-  const stops = train.stops || [];
-  if (stops.length < 2) {
-    const st = stationMap[stops[0]?.stationId] || { lat: 23.81, lng: 90.41 };
-    return { lat: st.lat, lng: st.lng, prevStopIdx: 0, nextStopIdx: 0 };
-  }
-  const scaled = Math.min(Math.max(train.progress, 0), 0.999) * (stops.length - 1);
-  const prevIdx = Math.floor(scaled);
-  const nextIdx = Math.min(prevIdx + 1, stops.length - 1);
-  const frac = scaled - prevIdx;
-  const a = stationMap[stops[prevIdx]?.stationId] || { lat: 23.81, lng: 90.41 };
-  const b = stationMap[stops[nextIdx]?.stationId] || a;
-  return {
-    lat: a.lat + (b.lat - a.lat) * frac,
-    lng: a.lng + (b.lng - a.lng) * frac,
-    prevStopIdx: prevIdx,
-    nextStopIdx: nextIdx,
-  };
-}
-
-function computeHonestEta(train, stationMap, lang = 'en') {
-  if (train.status === 'UNAVAILABLE' || train.confidence < 35) {
-    return { label: lang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
-  }
-  const pos = interpolateTrainPosition(train, stationMap);
-  const nextStop = train.stops[pos.nextStopIdx];
-  if (!nextStop || nextStop.arr === '—') {
-    return { label: lang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
-  }
-  return {
-    label: lang === 'bn' ? `আনুমানিক ${nextStop.arr}` : `Est. ${nextStop.arr} (est.)`,
-    trusted: train.confidence >= 60,
-  };
-}
-
-/* ============================================================================
- * SECTION 3: TRANSLATIONS & APP CONTEXT
- * ========================================================================== */
-
-const I18N = {
-  en: {
-    appName: 'Train Khuji',
-    demoBanner: 'DEMO DATA — Sample timetables & simulated tracking only. No official Bangladesh Railway GPS/TTMS feed is connected.',
-    nextStop: 'Next Stop',
-    confidence: 'Confidence',
-    save: 'Save',
-    savedLabel: 'Saved',
-    reportIssue: 'Report Issue',
-    scheduleTimeline: 'Station Sequence & Timetable',
-    nav: {
-      stations: 'Stations',
-      saved: 'Saved',
-      admin: 'Admin / MERN',
-    },
-    saved: { alerts: 'Notifications' },
-  },
-  bn: {
-    appName: 'ট্রেন খুঁজি',
-    demoBanner: 'ডেমো ডেটা — নমুনা সময়সূচি ও সিমুলেটেড ট্র্যাকিং। কোনো অফিসিয়াল বাংলাদেশ রেলওয়ে জিপিএস যুক্ত নেই।',
-    nextStop: 'পরবর্তী স্টেশন',
-    confidence: 'নির্ভরযোগ্যতা',
-    save: 'সেভ করুন',
-    savedLabel: 'সেভ করা আছে',
-    reportIssue: 'সমস্যা জানান',
-    scheduleTimeline: 'স্টেশন তালিকা ও সময়সূচি',
-    nav: {
-      stations: 'স্টেশন',
-      saved: 'সেভ করা',
-      admin: 'অ্যাডমিন / MERN',
-    },
-    saved: { alerts: 'নোটিফিকেশন' },
-  },
-};
-
-const AppContext = createContext(null);
-const useApp = () => 
+ 
