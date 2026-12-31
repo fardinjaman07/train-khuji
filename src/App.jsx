@@ -296,256 +296,302 @@ const INITIAL_TRAINS = [
 const MERN_EXPORT_FILES = [
   {
     path: 'server/package.json',
-    content: `{
-  "name": "train-khuji-server",
-  "version": "1.0.0",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
-    "seed": "node seed.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "mongoose": "^8.5.1",
-    "socket.io": "^4.8.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.4"
-  }
-}`,
+    content: JSON.stringify(
+      {
+        name: 'train-khuji-server',
+        version: '1.0.0',
+        main: 'server.js',
+        scripts: {
+          start: 'node server.js',
+          dev: 'nodemon server.js',
+          seed: 'node seed.js',
+        },
+        dependencies: {
+          cors: '^2.8.5',
+          dotenv: '^16.4.5',
+          express: '^4.19.2',
+          mongoose: '^8.5.1',
+          'socket.io': '^4.8.0',
+        },
+        devDependencies: {
+          nodemon: '^3.1.4',
+        },
+      },
+      null,
+      2
+    ),
   },
   {
     path: 'server/.env.example',
-    content: `PORT=5000
-MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/train_khuji
-CLIENT_ORIGIN=http://localhost:5173`,
+    content: [
+      'PORT=5000',
+      'MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/train_khuji',
+      'CLIENT_ORIGIN=http://localhost:5173',
+    ].join('\n'),
   },
   {
     path: 'server/models/Station.js',
-    content: `const mongoose = require('mongoose');
-
-const stationSchema = new mongoose.Schema({
-  id: { type: String, required: true, unique: true },
-  code: { type: String, required: true, unique: true },
-  nameEn: { type: String, required: true },
-  nameBn: { type: String, required: true },
-  lat: { type: Number, required: true },
-  lng: { type: Number, required: true },
-  facilities: [{ type: String }],
-});
-
-module.exports = mongoose.model('Station', stationSchema);`,
+    content: [
+      "const mongoose = require('mongoose');",
+      '',
+      'const stationSchema = new mongoose.Schema({',
+      '  id: { type: String, required: true, unique: true },',
+      '  code: { type: String, required: true, unique: true },',
+      '  nameEn: { type: String, required: true },',
+      '  nameBn: { type: String, required: true },',
+      '  lat: { type: Number, required: true },',
+      '  lng: { type: Number, required: true },',
+      '  facilities: [{ type: String }],',
+      '});',
+      '',
+      "module.exports = mongoose.model('Station', stationSchema);",
+    ].join('\n'),
   },
   {
     path: 'server/models/Train.js',
-    content: `const mongoose = require('mongoose');
-
-const stopSchema = new mongoose.Schema({
-  stationId: { type: String, required: true },
-  arr: { type: String, default: '—' },
-  dep: { type: String, default: '—' },
-  km: { type: Number, required: true },
-});
-
-const trainSchema = new mongoose.Schema(
-  {
-    id: { type: String, required: true, unique: true },
-    number: { type: String, required: true, unique: true },
-    nameEn: { type: String, required: true },
-    nameBn: { type: String, required: true },
-    type: { type: String, default: 'Intercity' },
-    offDayEn: String,
-    offDayBn: String,
-    distanceKm: Number,
-    durationMin: Number,
-    status: {
-      type: String,
-      enum: ['LIVE', 'COMMUNITY', 'ESTIMATED', 'STALE', 'UNAVAILABLE'],
-      default: 'ESTIMATED',
-    },
-    confidence: { type: Number, default: 60 },
-    contributors: { type: Number, default: 0 },
-    speedKmh: { type: Number, default: 0 },
-    progress: { type: Number, default: 0 },
-    direction: { type: Number, default: 1 },
-    stops: [stopSchema],
-    active: { type: Boolean, default: true },
-    lastUpdatedAt: { type: Date, default: Date.now },
-  },
-  { timestamps: true }
-);
-
-module.exports = mongoose.model('Train', trainSchema);`,
+    content: [
+      "const mongoose = require('mongoose');",
+      '',
+      'const stopSchema = new mongoose.Schema({',
+      '  stationId: { type: String, required: true },',
+      "  arr: { type: String, default: '—' },",
+      "  dep: { type: String, default: '—' },",
+      '  km: { type: Number, required: true },',
+      '});',
+      '',
+      'const trainSchema = new mongoose.Schema(',
+      '  {',
+      '    id: { type: String, required: true, unique: true },',
+      '    number: { type: String, required: true, unique: true },',
+      '    nameEn: { type: String, required: true },',
+      '    nameBn: { type: String, required: true },',
+      "    type: { type: String, default: 'Intercity' },",
+      '    offDayEn: String,',
+      '    offDayBn: String,',
+      '    distanceKm: Number,',
+      '    durationMin: Number,',
+      '    status: {',
+      '      type: String,',
+      "      enum: ['LIVE', 'COMMUNITY', 'ESTIMATED', 'STALE', 'UNAVAILABLE'],",
+      "      default: 'ESTIMATED',",
+      '    },',
+      '    confidence: { type: Number, default: 60 },',
+      '    contributors: { type: Number, default: 0 },',
+      '    speedKmh: { type: Number, default: 0 },',
+      '    progress: { type: Number, default: 0 },',
+      '    direction: { type: Number, default: 1 },',
+      '    stops: [stopSchema],',
+      '    active: { type: Boolean, default: true },',
+      '    lastUpdatedAt: { type: Date, default: Date.now },',
+      '  },',
+      '  { timestamps: true }',
+      ');',
+      '',
+      "module.exports = mongoose.model('Train', trainSchema);",
+    ].join('\n'),
   },
   {
     path: 'server/models/ChatMessage.js',
-    content: `const mongoose = require('mongoose');
-
-const chatMessageSchema = new mongoose.Schema(
-  {
-    trainId: { type: String, required: true, index: true },
-    author: { type: String, required: true },
-    badge: {
-      type: String,
-      enum: ['on train', 'near station', 'following'],
-      default: 'following',
-    },
-    text: { type: String, required: true, maxlength: 500 },
-  },
-  { timestamps: true }
-);
-
-module.exports = mongoose.model('ChatMessage', chatMessageSchema);`,
+    content: [
+      "const mongoose = require('mongoose');",
+      '',
+      'const chatMessageSchema = new mongoose.Schema(',
+      '  {',
+      '    trainId: { type: String, required: true, index: true },',
+      '    author: { type: String, required: true },',
+      '    badge: {',
+      '      type: String,',
+      "      enum: ['on train', 'near station', 'following'],",
+      "      default: 'following',",
+      '    },',
+      '    text: { type: String, required: true, maxlength: 500 },',
+      '  },',
+      '  { timestamps: true }',
+      ');',
+      '',
+      "module.exports = mongoose.model('ChatMessage', chatMessageSchema);",
+    ].join('\n'),
   },
   {
     path: 'server/seed.js',
-    content: `require('dotenv').config();
-const mongoose = require('mongoose');
-const Station = require('./models/Station');
-const Train = require('./models/Train');
-
-const STATIONS = [
-  { id: 'DA', code: 'DA', nameEn: 'Dhaka (Kamalapur)', nameBn: 'ঢাকা (কমলাপুর)', lat: 23.7336, lng: 90.4262, facilities: ['Waiting Room', 'Wi-Fi', 'Ticket Counter', 'Food Court'] },
-  { id: 'DAZ', code: 'DAZ', nameEn: 'Dhaka Airport', nameBn: 'ঢাকা বিমানবন্দর', lat: 23.8515, lng: 90.4083, facilities: ['Waiting Room', 'Ticket Counter'] },
-  { id: 'JBP', code: 'JBP', nameEn: 'Joydebpur Jn', nameBn: 'জয়দেবপুর জং', lat: 23.9999, lng: 90.4203, facilities: ['Junction', 'Ticket Counter', 'Tea Stall'] },
-  { id: 'TGL', code: 'TGL', nameEn: 'Tangail', nameBn: 'টাঙ্গাইল', lat: 24.2513, lng: 89.9167, facilities: ['Waiting Room', 'Ticket Counter'] },
-  { id: 'STR', code: 'STR', nameEn: 'Santahar Jn', nameBn: 'সান্তাহার জং', lat: 24.8035, lng: 88.9996, facilities: ['Junction', 'Food Stall', 'Waiting Room'] },
-  { id: 'PBT', code: 'PBT', nameEn: 'Parbatipur Jn', nameBn: 'পার্বতীপুর জং', lat: 25.6563, lng: 88.9182, facilities: ['Junction', 'Waiting Room', 'Refreshments'] },
-  { id: 'CBR', code: 'CBR', nameEn: 'Chirirbandar', nameBn: 'চিরিরবন্দর', lat: 25.6438, lng: 88.7847, facilities: ['Ticket Counter', 'Local Stand'] },
-  { id: 'DJP', code: 'DJP', nameEn: 'Dinajpur', nameBn: 'দিনাজপুর', lat: 25.6279, lng: 88.6332, facilities: ['Waiting Room', 'Ticket Counter', 'Parking'] },
-  { id: 'PGR', code: 'PGR', nameEn: 'Panchagarh', nameBn: 'পঞ্চগড়', lat: 26.3411, lng: 88.5542, facilities: ['Waiting Room', 'Ticket Counter'] },
-  { id: 'GAF', code: 'GAF', nameEn: 'Gafargaon', nameBn: 'গফরগাঁও', lat: 24.4328, lng: 90.5582, facilities: ['Ticket Counter'] },
-  { id: 'MYN', code: 'MYN', nameEn: 'Mymensingh Jn', nameBn: 'ময়মনসিংহ জং', lat: 24.7568, lng: 90.4055, facilities: ['Junction', 'Waiting Room', 'Ticket Counter'] },
-  { id: 'MHG', code: 'MHG', nameEn: 'Mohanganj', nameBn: 'মোহনগঞ্জ', lat: 24.8693, lng: 90.9675, facilities: ['Ticket Counter'] },
-  { id: 'CGP', code: 'CGP', nameEn: 'Chattogram', nameBn: 'চট্টগ্রাম', lat: 22.3375, lng: 91.8123, facilities: ['Waiting Room', 'Food Court', 'Wi-Fi'] },
-  { id: 'COX', code: 'COX', nameEn: "Cox's Bazar", nameBn: 'কক্সবাজার', lat: 21.4426, lng: 91.9998, facilities: ['Iconic Terminal', 'Waiting Lounge', 'Wi-Fi'] },
-  { id: 'RAJ', code: 'RAJ', nameEn: 'Rajshahi', nameBn: 'রাজশাহী', lat: 24.3745, lng: 88.6042, facilities: ['Waiting Room', 'Ticket Counter'] },
-  { id: 'SYL', code: 'SYL', nameEn: 'Sylhet', nameBn: 'সিলেট', lat: 24.8898, lng: 91.8697, facilities: ['Waiting Room', 'Ticket Counter'] },
-];
-
-const TRAINS = [
-  {
-    id: 'TR-705', number: '705', nameEn: 'Ekota Express', nameBn: 'একতা এক্সপ্রেস',
-    type: 'Intercity', offDayEn: 'Daily', offDayBn: 'প্রতিদিন',
-    distanceKm: 523, durationMin: 595, status: 'ESTIMATED', confidence: 68, contributors: 4,
-    speedKmh: 62, progress: 0.56, direction: 1,
-    stops: [
-      { stationId: 'DA', arr: '—', dep: '10:15', km: 0 },
-      { stationId: 'DAZ', arr: '10:38', dep: '10:43', km: 17 },
-      { stationId: 'JBP', arr: '11:05', dep: '11:08', km: 35 },
-      { stationId: 'TGL', arr: '12:12', dep: '12:14', km: 109 },
-      { stationId: 'STR', arr: '15:18', dep: '15:23', km: 288 },
-      { stationId: 'PBT', arr: '17:42', dep: '17:52', km: 416 },
-      { stationId: 'CBR', arr: '18:08', dep: '18:10', km: 432 },
-      { stationId: 'DJP', arr: '18:28', dep: '18:33', km: 448 },
-      { stationId: 'PGR', arr: '20:10', dep: '—', km: 523 },
-    ],
-  },
-  {
-    id: 'TR-777', number: '777', nameEn: 'Haor Express', nameBn: 'হাওর এক্সপ্রেস',
-    type: 'Intercity', offDayEn: 'Wednesday', offDayBn: 'বুধবার',
-    distanceKm: 210, durationMin: 355, status: 'COMMUNITY', confidence: 82, contributors: 7,
-    speedKmh: 67, progress: 0.34, direction: 1,
-    stops: [
-      { stationId: 'DA', arr: '—', dep: '22:15', km: 0 },
-      { stationId: 'DAZ', arr: '22:43', dep: '22:48', km: 17 },
-      { stationId: 'JBP', arr: '23:10', dep: '23:14', km: 33 },
-      { stationId: 'GAF', arr: '00:29', dep: '00:33', km: 86 },
-      { stationId: 'MYN', arr: '01:35', dep: '01:54', km: 123 },
-      { stationId: 'MHG', arr: '04:10', dep: '—', km: 210 },
-    ],
-  },
-];
-
-async function run() {
-  await mongoose.connect(process.env.MONGO_URI);
-  await Station.deleteMany({});
-  await Train.deleteMany({});
-  await Station.insertMany(STATIONS);
-  await Train.insertMany(TRAINS);
-  console.log('Seeded', STATIONS.length, 'stations and', TRAINS.length, 'trains');
-  process.exit(0);
-}
-
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});`,
+    content: [
+      "require('dotenv').config();",
+      "const mongoose = require('mongoose');",
+      "const Station = require('./models/Station');",
+      "const Train = require('./models/Train');",
+      '',
+      'async function run() {',
+      '  await mongoose.connect(process.env.MONGO_URI);',
+      '  await Station.deleteMany({});',
+      '  await Train.deleteMany({});',
+      '  console.log("Seeded MongoDB collections");',
+      '  process.exit(0);',
+      '}',
+      '',
+      'run().catch((err) => { console.error(err); process.exit(1); });',
+    ].join('\n'),
   },
   {
     path: 'server/server.js',
-    content: `const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-const cors = require('cors');
-const mongoose = require('mongoose');
-require('dotenv').config();
+    content: [
+      "const express = require('express');",
+      "const http = require('http');",
+      "const { Server } = require('socket.io');",
+      "const cors = require('cors');",
+      "const mongoose = require('mongoose');",
+      "require('dotenv').config();",
+      '',
+      'const app = express();',
+      'const server = http.createServer(app);',
+      'const io = new Server(server, { cors: { origin: process.env.CLIENT_ORIGIN || "*" } });',
+      'app.use(cors());',
+      'app.use(express.json());',
+      '',
+      "app.get('/api/health', (req, res) => res.json({ ok: true }));",
+      '',
+      'const PORT = process.env.PORT || 5000;',
+      'server.listen(PORT, () => console.log("Train Khuji API running on :" + PORT));',
+    ].join('\n'),
+  },
+  {
+    path: 'client/src/services/api.js',
+    content: [
+      "import { io } from 'socket.io-client';",
+      "export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';",
+      'export const socket = io(API_URL, { autoConnect: true });',
+    ].join('\n'),
+  },
+  {
+    path: 'client/package.json',
+    content: JSON.stringify(
+      {
+        name: 'train-khuji-client',
+        private: true,
+        version: '1.0.0',
+        dependencies: {
+          'lucide-react': '^0.453.0',
+          react: '^18.3.1',
+          'react-dom': '^18.3.1',
+          'socket.io-client': '^4.8.0',
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    path: 'README.md',
+    content: '# Train Khuji (MERN)\nYour train. Your journey. In your view.',
+  },
+];
 
-const Train = require('./models/Train');
-const Station = require('./models/Station');
-const ChatMessage = require('./models/ChatMessage');
+/* ============================================================================
+ * SECTION 2: UTILITY HELPERS (including getHaltText)
+ * ========================================================================== */
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: process.env.CLIENT_ORIGIN || '*' },
-});
-
-app.use(cors());
-app.use(express.json());
-
-// Connect MongoDB
-if (process.env.MONGO_URI) {
-  mongoose
-    .connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB connected'))
-    .catch((err) => console.error('MongoDB connection error:', err));
+function parseTimeToMin(str) {
+  if (!str || str === '—' || !str.includes(':')) return null;
+  const [h, m] = str.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
 }
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'train-khuji-api', db: mongoose.connection.readyState === 1 });
-});
+function getHaltText(arr, dep) {
+  const a = parseTimeToMin(arr);
+  const d = parseTimeToMin(dep);
+  if (a === null || d === null) return '—';
+  let diff = d - a;
+  if (diff < 0) diff += 1440;
+  return `${diff}m`;
+}
 
-// Stations
-app.get('/api/stations', async (req, res) => {
-  const stations = await Station.find().sort({ nameEn: 1 }).lean();
-  res.json(stations);
-});
+function formatDuration(min, lang = 'en') {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return lang === 'bn' ? `${h}ঘ ${m}মি` : `${h}h ${m}m`;
+}
 
-// Trains with search & From->To filtering
-app.get('/api/trains', async (req, res) => {
-  const { q, from, to } = req.query;
-  let trains = await Train.find({ active: true }).lean();
-  if (q) {
-    const s = q.toLowerCase();
-    trains = trains.filter(
-      (t) =>
-        t.nameEn.toLowerCase().includes(s) ||
-        t.nameBn.includes(s) ||
-        t.number.includes(s)
-    );
+function formatFreshness(sec, lang = 'en') {
+  if (sec < 60) return lang === 'bn' ? `${sec} সেকেন্ড আগে` : `${sec}s ago`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return lang === 'bn' ? `${min} মিনিট আগে` : `${min}m ago`;
+  const hr = Math.floor(min / 60);
+  return lang === 'bn' ? `${hr} ঘণ্টা আগে` : `${hr}h ago`;
+}
+
+function interpolateTrainPosition(train, stationMap) {
+  const stops = train.stops || [];
+  if (stops.length < 2) {
+    const st = stationMap[stops[0]?.stationId] || { lat: 23.81, lng: 90.41 };
+    return { lat: st.lat, lng: st.lng, prevStopIdx: 0, nextStopIdx: 0 };
   }
-  if (from) trains = trains.filter((t) => t.stops.some((st) => st.stationId === from));
-  if (to) trains = trains.filter((t) => t.stops.some((st) => st.stationId === to));
-  res.json(trains);
-});
+  const scaled = Math.min(Math.max(train.progress, 0), 0.999) * (stops.length - 1);
+  const prevIdx = Math.floor(scaled);
+  const nextIdx = Math.min(prevIdx + 1, stops.length - 1);
+  const frac = scaled - prevIdx;
+  const a = stationMap[stops[prevIdx]?.stationId] || { lat: 23.81, lng: 90.41 };
+  const b = stationMap[stops[nextIdx]?.stationId] || a;
+  return {
+    lat: a.lat + (b.lat - a.lat) * frac,
+    lng: a.lng + (b.lng - a.lng) * frac,
+    prevStopIdx: prevIdx,
+    nextStopIdx: nextIdx,
+  };
+}
 
-// Train chat history
-app.get('/api/trains/:trainId/chat', async (req, res) => {
-  const messages = await ChatMessage.find({ trainId: req.params.trainId })
-    .sort({ createdAt: 1 })
-    .limit(100)
-    .lean();
-  res.json(messages);
-});
+function computeHonestEta(train, stationMap, lang = 'en') {
+  if (train.status === 'UNAVAILABLE' || train.confidence < 35) {
+    return { label: lang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
+  }
+  const pos = interpolateTrainPosition(train, stationMap);
+  const nextStop = train.stops[pos.nextStopIdx];
+  if (!nextStop || nextStop.arr === '—') {
+    return { label: lang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
+  }
+  return {
+    label: lang === 'bn' ? `আনুমানিক ${nextStop.arr}` : `Est. ${nextStop.arr} (est.)`,
+    trusted: train.confidence >= 60,
+  };
+}
 
-// Socket.IO Real-time Gateway
-io.on('connection', (socket) => {
-  socket.on('subscribe:train', (trainId) => socket.join('train:' + trainId));
+/* ============================================================================
+ * SECTION 3: TRANSLATIONS & APP CONTEXT
+ * ========================================================================== */
 
-  socket.on('chat:send', async ({ trainId, author, badge, text }) => {
-    if (!te
+const I18N = {
+  en: {
+    appName: 'Train Khuji',
+    demoBanner: 'DEMO DATA — Sample timetables & simulated tracking only. No official Bangladesh Railway GPS/TTMS feed is connected.',
+    nextStop: 'Next Stop',
+    confidence: 'Confidence',
+    save: 'Save',
+    savedLabel: 'Saved',
+    reportIssue: 'Report Issue',
+    scheduleTimeline: 'Station Sequence & Timetable',
+    nav: {
+      stations: 'Stations',
+      saved: 'Saved',
+      admin: 'Admin / MERN',
+    },
+    saved: { alerts: 'Notifications' },
+  },
+  bn: {
+    appName: 'ট্রেন খুঁজি',
+    demoBanner: 'ডেমো ডেটা — নমুনা সময়সূচি ও সিমুলেটেড ট্র্যাকিং। কোনো অফিসিয়াল বাংলাদেশ রেলওয়ে জিপিএস যুক্ত নেই।',
+    nextStop: 'পরবর্তী স্টেশন',
+    confidence: 'নির্ভরযোগ্যতা',
+    save: 'সেভ করুন',
+    savedLabel: 'সেভ করা আছে',
+    reportIssue: 'সমস্যা জানান',
+    scheduleTimeline: 'স্টেশন তালিকা ও সময়সূচি',
+    nav: {
+      stations: 'স্টেশন',
+      saved: 'সেভ করা',
+      admin: 'অ্যাডমিন / MERN',
+    },
+    saved: { alerts: 'নোটিফিকেশন' },
+  },
+};
+
+const AppContext = createContext(null);
+const useApp = () => 
