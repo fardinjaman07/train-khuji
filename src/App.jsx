@@ -346,3 +346,136 @@ function AppProvider({ children }) {
       ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }, ...prev.slice(0, 20)]);
     toast(valid ? 'GPS sample accepted by 
+    import React from 'react';
+import { Train, Route, MonitorPlay, Ticket, Building2, Bookmark, Settings, LayoutDashboard, Globe, Sun, Moon, Bell, ShieldAlert, X, AlertTriangle } from 'lucide-react';
+import { AppProvider, useApp, ToastStack } from './context.jsx';
+import { HomePage, SearchPage, LiveMapPage, StationDirectoryPage, SavedJourneysPage } from './HomePages.jsx';
+import ProfilePrivacyPage from './SettingsPage.jsx';
+import { SeatBookingPage, AdminConsolePage } from './SeatsAdmin.jsx';
+import { TrainDetailModal, ReportIssueModal } from './Modals.jsx';
+​function AppShell() {
+const { lang, setLang, t, theme, setTheme, activeTab, setActiveTab, bannerDismissed, setBannerDismissed, notifications, notifOpen, setNotifOpen, setNotifications } = useApp();
+const unreadCount = notifications.filter((n) => !n.read).length;
+​const desktopNav = [
+{ id: 'home', label: lang === 'bn' ? 'হোম' : 'Home', icon: Train },
+{ id: 'search', label: lang === 'bn' ? 'ট্র্যাকিং' : 'Tracking', icon: Route },
+{ id: 'map', label: lang === 'bn' ? 'লাইভ বোর্ড' : 'Live Board', icon: MonitorPlay },
+{ id: 'seats', label: lang === 'bn' ? 'সিট অ্যালার্ট' : 'Seat Alert', icon: Ticket },
+{ id: 'stations', label: t.nav.stations, icon: Building2 },
+{ id: 'saved', label: t.nav.saved, icon: Bookmark },
+{ id: 'profile', label: lang === 'bn' ? 'সেটিংস' : 'Settings', icon: Settings },
+{ id: 'admin', label: t.nav.admin, icon: LayoutDashboard },
+];
+​const mobileNav = [
+{ id: 'home', label: lang === 'bn' ? 'হোম' : 'Home', icon: Train },
+{ id: 'search', label: lang === 'bn' ? 'ট্র্যাকিং' : 'Tracking', icon: Route },
+{ id: 'map', label: lang === 'bn' ? 'লাইভ বোর্ড' : 'Live Board', icon: MonitorPlay },
+{ id: 'seats', label: lang === 'bn' ? 'সিট অ্যালার্ট' : 'Seat Alert', icon: Ticket },
+{ id: 'profile', label: lang === 'bn' ? 'সেটিংস' : 'Settings', icon: Settings },
+];
+​const renderPage = () => {
+switch (activeTab) {
+case 'home': return <HomePage />;
+case 'search': return <SearchPage />;
+case 'map': return <LiveMapPage />;
+case 'seats': return <SeatBookingPage />;
+case 'stations': return <StationDirectoryPage />;
+case 'saved': return <SavedJourneysPage />;
+case 'profile': return <ProfilePrivacyPage />;
+case 'admin': return <AdminConsolePage />;
+default: return <HomePage />;
+}
+};
+​return (
+<div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
+<aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-30">
+<div className="flex items-center gap-3 px-5 h-16 border-b border-slate-100 dark:border-slate-800">
+<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white"><Train className="h-5 w-5" /></div>
+<div><div className="font-extrabold text-base leading-none">{t.appName}</div><div className="text-[10px] text-slate-400 mt-1">Bangladesh Railway</div></div>
+</div>
+<nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+{desktopNav.map((item) => (
+<button key={item.id} type="button" onClick={() => setActiveTab(item.id)} className={'w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold ' + (activeTab === item.id ? 'bg-emerald-700 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800')}>
+<item.icon className="h-4 w-4" /><span>{item.label}</span>
+</button>
+))}
+</nav>
+</aside>
+​<div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+<header className="sticky top-0 z-20 h-16 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-2">
+<div className="flex items-center gap-2.5"><div className="flex lg:hidden h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white"><Train className="h-5 w-5" /></div><span className="font-extrabold text-base text-emerald-800 dark:text-emerald-400">{t.appName}</span></div>
+<div className="flex items-center gap-2">
+<button type="button" onClick={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))} className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold"><Globe className="h-3.5 w-3.5 text-emerald-700" />{lang === 'en' ? 'বাংলা' : 'EN'}</button>
+<button type="button" onClick={() => setTheme((p) => (p === 'dark' ? 'light' : 'dark'))} className="h-9 w-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center">{theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}</button>
+<button type="button" onClick={() => setNotifOpen(true)} className="relative h-9 w-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center"><Bell className="h-4 w-4" />{unreadCount > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-rose-500 text-[9px] font-bold text-white flex items-center justify-center">{unreadCount}</span>}</button>
+</div>
+</header>
+​{!bannerDismissed && (
+<div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 px-4 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200">
+<span className="flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" /> {t.demoBanner}</span>
+<button type="button" onClick={() => setBannerDismissed(true)}><X className="h-3.5 w-3.5" /></button>
+</div>
+)}
+​<main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-8">{renderPage()}</main>
+</div>
+​<nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg px-2 pt-2 pb-2">
+<div className="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+{mobileNav.map((item) => {
+const active = activeTab === item.id;
+return (
+<button key={item.id} type="button" onClick={() => setActiveTab(item.id)} className="flex flex-col items-center justify-center py-0.5">
+<span className={'flex items-center justify-center rounded-full px-4 py-1.5 transition-all ' + (active ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400')}><item.icon className="h-5 w-5" /></span>
+<span className={'text-[10px] mt-1 truncate ' + (active ? 'font-extrabold text-slate-900 dark:text-white' : 'font-semibold text-slate-600 dark:text-slate-400')}>{item.label}</span>
+</button>
+);
+})}
+</div>
+<div className="mx-auto mt-2 h-1 w-28 rounded-full bg-slate-400/60 dark:bg-slate-600" />
+</nav>
+​{notifOpen && (
+<div className="fixed inset-0 z-[60] flex justify-end bg-slate-950/40" onClick={() => setNotifOpen(false)}>
+<div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm h-full bg-white dark:bg-slate-900 p-4 space-y-3 shadow-2xl">
+<div className="flex items-center justify-between border-b pb-3"><h3 className="font-bold flex items-center gap-2"><Bell className="h-4 w-4 text-emerald-600" /> {t.saved.alerts}</h3><button type="button" onClick={() => setNotifOpen(false)}><X className="h-4 w-4" /></button></div>
+{notifications.map((nf) => (
+<div key={nf.id} onClick={() => setNotifications((p) => p.map((x) => (x.id === nf.id ? { ...x, read: true } : x)))} className="cursor-pointer rounded-xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 text-xs">
+<div className="font-bold">{lang === 'bn' ? nf.titleBn : nf.titleEn}</div>
+<p className="text-slate-600 dark:text-slate-300 mt-1">{lang === 'bn' ? nf.bodyBn : nf.bodyEn}</p>
+</div>
+))}
+</div>
+</div>
+)}
+​<TrainDetailModal />
+<ReportIssueModal />
+<ToastStack />
+</div>
+);
+}
+​class ErrorBoundary extends React.Component {
+constructor(props) { super(props); this.state = { hasError: false, message: '' }; }
+static getDerivedStateFromError(error) { return { hasError: true, message: (error && error.message) || 'Unexpected rendering error' }; }
+render() {
+if (this.state.hasError) {
+return (
+<div className="min-h-screen flex items-center justify-center bg-slate-950 text-white p-6">
+<div className="max-w-md rounded-2xl border border-rose-500/40 bg-slate-900 p-6 text-center space-y-3">
+<AlertTriangle className="h-10 w-10 text-rose-500 mx-auto" />
+<h2 className="font-bold text-lg">Something went wrong</h2>
+<p className="text-xs text-slate-400">{this.state.message}</p>
+<button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold">Reload Train Khuji</button>
+</div>
+</div>
+);
+}
+return this.props.children;
+}
+}
+​export default function App() {
+return (
+<ErrorBoundary>
+<AppProvider>
+<AppShell />
+</AppProvider>
+</ErrorBoundary>
+);
+}
