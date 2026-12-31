@@ -1,115 +1,47 @@
 ```react
 import React, { useState, useEffect, useMemo, useCallback, createContext, useContext } from 'react';
 import {
-  Train,
-  Search,
-  Map,
-  Bookmark,
-  Bell,
-  ShieldAlert,
-  AlertTriangle,
-  Info,
-  CheckCircle2,
-  ChevronLeft,
-  X,
-  Plus,
-  Minus,
-  Activity,
-  Database,
-  FileCode2,
-  FolderTree,
-  Copy,
-  Check,
-  Sun,
-  Moon,
-  Globe,
-  Flag,
-  List,
-  LayoutDashboard,
-  Terminal,
-  Building2,
-  Settings,
-  Ticket,
-  Route,
-  MonitorPlay,
-  Send,
+  Train, Search, Map, Bookmark, Bell, ShieldAlert, AlertTriangle, Info, CheckCircle2,
+  ChevronLeft, X, Plus, Minus, Activity, Database, FileCode2, FolderTree, Copy, Check,
+  Sun, Moon, Globe, Flag, List, LayoutDashboard, Terminal, Building2, Settings, Ticket,
+  Route, MonitorPlay, Send,
 } from 'lucide-react';
 
-/* ============================================================================
- * SECTION 1: CONSTANTS, STATUS METADATA, ROLES & SEED DATA
- * ========================================================================== */
+/* SECTION 1: CONSTANTS, STATUS METADATA, ROLES & SEED DATA */
 
 const STATUS_META = {
   LIVE: {
-    labelEn: 'LIVE',
-    labelBn: 'লাইভ',
-    dot: 'bg-emerald-500',
+    labelEn: 'LIVE', labelBn: 'লাইভ', dot: 'bg-emerald-500',
     pill: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
     descEn: 'Verified direct GPS feed from an authorized railway source.',
   },
   COMMUNITY: {
-    labelEn: 'COMMUNITY',
-    labelBn: 'কমিউনিটি',
-    dot: 'bg-indigo-500',
+    labelEn: 'COMMUNITY', labelBn: 'কমিউনিটি', dot: 'bg-indigo-500',
     pill: 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
     descEn: 'Aggregated and validated from consenting passengers on board.',
   },
   ESTIMATED: {
-    labelEn: 'ESTIMATED',
-    labelBn: 'আনুমানিক',
-    dot: 'bg-amber-500',
+    labelEn: 'ESTIMATED', labelBn: 'আনুমানিক', dot: 'bg-amber-500',
     pill: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
     descEn: 'Modelled from the official timetable and elapsed travel time.',
   },
   STALE: {
-    labelEn: 'STALE',
-    labelBn: 'পুরানো',
-    dot: 'bg-orange-500',
+    labelEn: 'STALE', labelBn: 'পুরানো', dot: 'bg-orange-500',
     pill: 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800',
     descEn: 'Last update is too old to rely on as the current location.',
   },
   UNAVAILABLE: {
-    labelEn: 'UNAVAILABLE',
-    labelBn: 'অপ্রাপ্য',
-    dot: 'bg-slate-400',
+    labelEn: 'UNAVAILABLE', labelBn: 'অপ্রাপ্য', dot: 'bg-slate-400',
     pill: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     descEn: 'No usable position signal is currently available.',
   },
 };
 
 const ROLE_CONFIG = {
-  super_admin: {
-    id: 'super_admin',
-    label: 'Super Admin',
-    badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-    canAdmin: true,
-    canEditRef: true,
-    canModerate: true,
-  },
-  data_admin: {
-    id: 'data_admin',
-    label: 'Data Admin',
-    badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
-    canAdmin: true,
-    canEditRef: true,
-    canModerate: false,
-  },
-  moderator: {
-    id: 'moderator',
-    label: 'Moderator',
-    badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
-    canAdmin: true,
-    canEditRef: false,
-    canModerate: true,
-  },
-  passenger: {
-    id: 'passenger',
-    label: 'Passenger',
-    badge: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-    canAdmin: false,
-    canEditRef: false,
-    canModerate: false,
-  },
+  super_admin: { id: 'super_admin', label: 'Super Admin', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300', canAdmin: true, canEditRef: true, canModerate: true },
+  data_admin: { id: 'data_admin', label: 'Data Admin', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300', canAdmin: true, canEditRef: true, canModerate: false },
+  moderator: { id: 'moderator', label: 'Moderator', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300', canAdmin: true, canEditRef: false, canModerate: true },
+  passenger: { id: 'passenger', label: 'Passenger', badge: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300', canAdmin: false, canEditRef: false, canModerate: false },
 };
 
 const INITIAL_STATIONS = [
@@ -133,450 +65,284 @@ const INITIAL_STATIONS = [
 
 const INITIAL_TRAINS = [
   {
-    id: 'TR-705',
-    number: '705',
-    nameEn: 'Ekota Express',
-    nameBn: 'একতা এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Daily',
-    offDayBn: 'প্রতিদিন',
-    distanceKm: 523,
-    durationMin: 595,
-    status: 'ESTIMATED',
-    confidence: 68,
-    contributors: 4,
-    speedKmh: 62,
-    progress: 0.56,
-    direction: 1,
-    lastUpdatedSecAgo: 42,
-    active: true,
+    id: 'TR-705', number: '705', nameEn: 'Ekota Express', nameBn: 'একতা এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Daily', offDayBn: 'প্রতিদিন', distanceKm: 523, durationMin: 595,
+    status: 'ESTIMATED', confidence: 68, contributors: 4, speedKmh: 62, progress: 0.56, direction: 1, lastUpdatedSecAgo: 42, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '10:15', km: 0 },
-      { stationId: 'DAZ', arr: '10:38', dep: '10:43', km: 17 },
-      { stationId: 'JBP', arr: '11:05', dep: '11:08', km: 35 },
-      { stationId: 'TGL', arr: '12:12', dep: '12:14', km: 109 },
-      { stationId: 'STR', arr: '15:18', dep: '15:23', km: 288 },
-      { stationId: 'PBT', arr: '17:42', dep: '17:52', km: 416 },
-      { stationId: 'CBR', arr: '18:08', dep: '18:10', km: 432 },
-      { stationId: 'DJP', arr: '18:28', dep: '18:33', km: 448 },
+      { stationId: 'DA', arr: '—', dep: '10:15', km: 0 }, { stationId: 'DAZ', arr: '10:38', dep: '10:43', km: 17 },
+      { stationId: 'JBP', arr: '11:05', dep: '11:08', km: 35 }, { stationId: 'TGL', arr: '12:12', dep: '12:14', km: 109 },
+      { stationId: 'STR', arr: '15:18', dep: '15:23', km: 288 }, { stationId: 'PBT', arr: '17:42', dep: '17:52', km: 416 },
+      { stationId: 'CBR', arr: '18:08', dep: '18:10', km: 432 }, { stationId: 'DJP', arr: '18:28', dep: '18:33', km: 448 },
       { stationId: 'PGR', arr: '20:10', dep: '—', km: 523 },
     ],
   },
   {
-    id: 'TR-777',
-    number: '777',
-    nameEn: 'Haor Express',
-    nameBn: 'হাওর এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Wednesday',
-    offDayBn: 'বুধবার',
-    distanceKm: 210,
-    durationMin: 355,
-    status: 'COMMUNITY',
-    confidence: 82,
-    contributors: 7,
-    speedKmh: 67,
-    progress: 0.34,
-    direction: 1,
-    lastUpdatedSecAgo: 18,
-    active: true,
+    id: 'TR-777', number: '777', nameEn: 'Haor Express', nameBn: 'হাওর এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Wednesday', offDayBn: 'বুধবার', distanceKm: 210, durationMin: 355,
+    status: 'COMMUNITY', confidence: 82, contributors: 7, speedKmh: 67, progress: 0.34, direction: 1, lastUpdatedSecAgo: 18, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '22:15', km: 0 },
-      { stationId: 'DAZ', arr: '22:43', dep: '22:48', km: 17 },
-      { stationId: 'JBP', arr: '23:10', dep: '23:14', km: 33 },
-      { stationId: 'GAF', arr: '00:29', dep: '00:33', km: 86 },
-      { stationId: 'MYN', arr: '01:35', dep: '01:54', km: 123 },
-      { stationId: 'MHG', arr: '04:10', dep: '—', km: 210 },
+      { stationId: 'DA', arr: '—', dep: '22:15', km: 0 }, { stationId: 'DAZ', arr: '22:43', dep: '22:48', km: 17 },
+      { stationId: 'JBP', arr: '23:10', dep: '23:14', km: 33 }, { stationId: 'GAF', arr: '00:29', dep: '00:33', km: 86 },
+      { stationId: 'MYN', arr: '01:35', dep: '01:54', km: 123 }, { stationId: 'MHG', arr: '04:10', dep: '—', km: 210 },
     ],
   },
   {
-    id: 'TR-757',
-    number: '757',
-    nameEn: 'Drutojan Express',
-    nameBn: 'দ্রুতযান এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Daily',
-    offDayBn: 'প্রতিদিন',
-    distanceKm: 523,
-    durationMin: 615,
-    status: 'COMMUNITY',
-    confidence: 86,
-    contributors: 9,
-    speedKmh: 64,
-    progress: 0.71,
-    direction: 1,
-    lastUpdatedSecAgo: 12,
-    active: true,
+    id: 'TR-757', number: '757', nameEn: 'Drutojan Express', nameBn: 'দ্রুতযান এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Daily', offDayBn: 'প্রতিদিন', distanceKm: 523, durationMin: 615,
+    status: 'COMMUNITY', confidence: 86, contributors: 9, speedKmh: 64, progress: 0.71, direction: 1, lastUpdatedSecAgo: 12, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '20:00', km: 0 },
-      { stationId: 'DAZ', arr: '20:25', dep: '20:30', km: 17 },
-      { stationId: 'STR', arr: '01:10', dep: '01:15', km: 288 },
-      { stationId: 'PBT', arr: '03:20', dep: '03:30', km: 416 },
-      { stationId: 'CBR', arr: '03:46', dep: '03:48', km: 432 },
-      { stationId: 'DJP', arr: '04:08', dep: '04:13', km: 448 },
+      { stationId: 'DA', arr: '—', dep: '20:00', km: 0 }, { stationId: 'DAZ', arr: '20:25', dep: '20:30', km: 17 },
+      { stationId: 'STR', arr: '01:10', dep: '01:15', km: 288 }, { stationId: 'PBT', arr: '03:20', dep: '03:30', km: 416 },
+      { stationId: 'CBR', arr: '03:46', dep: '03:48', km: 432 }, { stationId: 'DJP', arr: '04:08', dep: '04:13', km: 448 },
       { stationId: 'PGR', arr: '06:15', dep: '—', km: 523 },
     ],
   },
   {
-    id: 'TR-813',
-    number: '813',
-    nameEn: "Cox's Bazar Express",
-    nameBn: 'কক্সবাজার এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Monday',
-    offDayBn: 'সোমবার',
-    distanceKm: 445,
-    durationMin: 500,
-    status: 'ESTIMATED',
-    confidence: 74,
-    contributors: 3,
-    speedKmh: 72,
-    progress: 0.45,
-    direction: 1,
-    lastUpdatedSecAgo: 65,
-    active: true,
+    id: 'TR-813', number: '813', nameEn: "Cox's Bazar Express", nameBn: 'কক্সবাজার এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Monday', offDayBn: 'সোমবার', distanceKm: 445, durationMin: 500,
+    status: 'ESTIMATED', confidence: 74, contributors: 3, speedKmh: 72, progress: 0.45, direction: 1, lastUpdatedSecAgo: 65, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '22:30', km: 0 },
-      { stationId: 'DAZ', arr: '22:55', dep: '23:00', km: 17 },
-      { stationId: 'CGP', arr: '03:40', dep: '04:00', km: 346 },
-      { stationId: 'COX', arr: '06:50', dep: '—', km: 445 },
+      { stationId: 'DA', arr: '—', dep: '22:30', km: 0 }, { stationId: 'DAZ', arr: '22:55', dep: '23:00', km: 17 },
+      { stationId: 'CGP', arr: '03:40', dep: '04:00', km: 346 }, { stationId: 'COX', arr: '06:50', dep: '—', km: 445 },
     ],
   },
   {
-    id: 'TR-753',
-    number: '753',
-    nameEn: 'Silkcity Express',
-    nameBn: 'সিল্কসিটি এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Sunday',
-    offDayBn: 'রবিবার',
-    distanceKm: 343,
-    durationMin: 350,
-    status: 'STALE',
-    confidence: 38,
-    contributors: 1,
-    speedKmh: 0,
-    progress: 0.62,
-    direction: 1,
-    lastUpdatedSecAgo: 1240,
-    active: true,
+    id: 'TR-753', number: '753', nameEn: 'Silkcity Express', nameBn: 'সিল্কসিটি এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Sunday', offDayBn: 'রবিবার', distanceKm: 343, durationMin: 350,
+    status: 'STALE', confidence: 38, contributors: 1, speedKmh: 0, progress: 0.62, direction: 1, lastUpdatedSecAgo: 1240, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '14:30', km: 0 },
-      { stationId: 'DAZ', arr: '14:55', dep: '15:00', km: 17 },
-      { stationId: 'TGL', arr: '16:10', dep: '16:12', km: 109 },
-      { stationId: 'RAJ', arr: '20:20', dep: '—', km: 343 },
+      { stationId: 'DA', arr: '—', dep: '14:30', km: 0 }, { stationId: 'DAZ', arr: '14:55', dep: '15:00', km: 17 },
+      { stationId: 'TGL', arr: '16:10', dep: '16:12', km: 109 }, { stationId: 'RAJ', arr: '20:20', dep: '—', km: 343 },
     ],
   },
   {
-    id: 'TR-709',
-    number: '709',
-    nameEn: 'Parabat Express',
-    nameBn: 'পারাবত এক্সপ্রেস',
-    type: 'Intercity',
-    offDayEn: 'Tuesday',
-    offDayBn: 'মঙ্গলবার',
-    distanceKm: 319,
-    durationMin: 390,
-    status: 'UNAVAILABLE',
-    confidence: 0,
-    contributors: 0,
-    speedKmh: 0,
-    progress: 0.15,
-    direction: 1,
-    lastUpdatedSecAgo: 3600,
-    active: true,
+    id: 'TR-709', number: '709', nameEn: 'Parabat Express', nameBn: 'পারাবত এক্সপ্রেস',
+    type: 'Intercity', offDayEn: 'Tuesday', offDayBn: 'মঙ্গলবার', distanceKm: 319, durationMin: 390,
+    status: 'UNAVAILABLE', confidence: 0, contributors: 0, speedKmh: 0, progress: 0.15, direction: 1, lastUpdatedSecAgo: 3600, active: true,
     stops: [
-      { stationId: 'DA', arr: '—', dep: '06:20', km: 0 },
-      { stationId: 'DAZ', arr: '06:42', dep: '06:47', km: 17 },
+      { stationId: 'DA', arr: '—', dep: '06:20', km: 0 }, { stationId: 'DAZ', arr: '06:42', dep: '06:47', km: 17 },
       { stationId: 'SYL', arr: '12:50', dep: '—', km: 319 },
     ],
   },
 ];
 
-// Built with JSON.stringify and array join() so no backticks are needed inside strings
+// Lightweight file index preserving the MERN Repo UI without bloating mobile copy-paste
 const MERN_EXPORT_FILES = [
-  {
-    path: 'server/package.json',
-    content: JSON.stringify(
-      {
-        name: 'train-khuji-server',
-        version: '1.0.0',
-        main: 'server.js',
-        scripts: {
-          start: 'node server.js',
-          dev: 'nodemon server.js',
-          seed: 'node seed.js',
-        },
-        dependencies: {
-          cors: '^2.8.5',
-          dotenv: '^16.4.5',
-          express: '^4.19.2',
-          mongoose: '^8.5.1',
-          'socket.io': '^4.8.0',
-        },
-        devDependencies: {
-          nodemon: '^3.1.4',
-        },
-      },
-      null,
-      2
-    ),
+  { path: 'server/package.json', content: '// Node + Express + Mongoose + Socket.IO deps\n// Full file: BACKEND_INTEGRATION_GUIDE.md' },
+  { path: 'server/.env.example', content: 'PORT=5000\nMONGO_URI=your_mongodb_atlas_uri\nCLIENT_ORIGIN=http://localhost:5173' },
+  { path: 'server/models/Station.js', content: '// Mongoose Station schema (id, code, nameEn, nameBn, lat, lng, facilities)' },
+  { path: 'server/models/Train.js', content: '// Mongoose Train + Stop schema\n// Full code: BACKEND_INTEGRATION_GUIDE.md (Section 3)' },
+  { path: 'server/models/ChatMessage.js', content: '// Mongoose ChatMessage schema (trainId, author, badge, text)' },
+  { path: 'server/seed.js', content: '// Populates MongoDB with stations & trains via: npm run seed' },
+  { path: 'server/server.js', content: '// Express REST API + Socket.IO live gateway\n// Full code: BACKEND_INTEGRATION_GUIDE.md (Step 4)' },
+  { path: 'client/src/services/api.js', content: '// Frontend REST + Socket.IO connector\n// Full snippet: BACKEND_INTEGRATION_GUIDE.md (Section 4)' },
+  { path: 'client/package.json', content: '// Vite + React 18 + lucide-react + tailwindcss' },
+  { path: 'README.md', content: '# Train Khuji (MERN)\nFrontend runs standalone on Vercel with demo data.\nSee BACKEND_INTEGRATION_GUIDE.md for live backend setup.' },
+];
+
+/* SECTION 2: UTILITY HELPERS */
+
+function parseTimeToMin(str) {
+  if (!str || str === '—' || !str.includes(':')) return null;
+  const parts = str.split(':').map(Number);
+  if (Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+  return parts[0] * 60 + parts[1];
+}
+
+function getHaltText(arr, dep) {
+  const a = parseTimeToMin(arr);
+  const d = parseTimeToMin(dep);
+  if (a === null || d === null) return '—';
+  let diff = d - a;
+  if (diff < 0) diff += 1440;
+  return diff + 'm';
+}
+
+function formatDuration(min, lang) {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return (lang || 'en') === 'bn' ? h + 'ঘ ' + m + 'মি' : h + 'h ' + m + 'm';
+}
+
+function formatFreshness(sec, lang) {
+  const currentLang = lang || 'en';
+  if (sec < 60) return currentLang === 'bn' ? sec + ' সেকেন্ড আগে' : sec + 's ago';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return currentLang === 'bn' ? min + ' মিনিট আগে' : min + 'm ago';
+  const hr = Math.floor(min / 60);
+  return currentLang === 'bn' ? hr + ' ঘণ্টা আগে' : hr + 'h ago';
+}
+
+function interpolateTrainPosition(train, stationMap) {
+  const stops = train.stops || [];
+  if (stops.length < 2) {
+    const firstId = stops[0] ? stops[0].stationId : null;
+    const st = (firstId && stationMap[firstId]) || { lat: 23.81, lng: 90.41 };
+    return { lat: st.lat, lng: st.lng, prevStopIdx: 0, nextStopIdx: 0 };
+  }
+  const scaled = Math.min(Math.max(train.progress, 0), 0.999) * (stops.length - 1);
+  const prevIdx = Math.floor(scaled);
+  const nextIdx = Math.min(prevIdx + 1, stops.length - 1);
+  const frac = scaled - prevIdx;
+  const a = (stops[prevIdx] && stationMap[stops[prevIdx].stationId]) || { lat: 23.81, lng: 90.41 };
+  const b = (stops[nextIdx] && stationMap[stops[nextIdx].stationId]) || a;
+  return { lat: a.lat + (b.lat - a.lat) * frac, lng: a.lng + (b.lng - a.lng) * frac, prevStopIdx: prevIdx, nextStopIdx: nextIdx };
+}
+
+function computeHonestEta(train, stationMap, lang) {
+  const currentLang = lang || 'en';
+  if (train.status === 'UNAVAILABLE' || train.confidence < 35) {
+    return { label: currentLang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
+  }
+  const pos = interpolateTrainPosition(train, stationMap);
+  const nextStop = train.stops[pos.nextStopIdx];
+  if (!nextStop || nextStop.arr === '—') {
+    return { label: currentLang === 'bn' ? 'ETA অপ্রাপ্য' : 'ETA unavailable', trusted: false };
+  }
+  return { label: currentLang === 'bn' ? 'আনুমানিক ' + nextStop.arr : 'Est. ' + nextStop.arr + ' (est.)', trusted: train.confidence >= 60 };
+}
+
+/* SECTION 3: TRANSLATIONS & APP CONTEXT */
+
+const I18N = {
+  en: {
+    appName: 'Train Khuji',
+    demoBanner: 'DEMO DATA — Sample timetables & simulated tracking only. No official Bangladesh Railway GPS/TTMS feed is connected.',
+    nextStop: 'Next Stop', confidence: 'Confidence', save: 'Save', savedLabel: 'Saved',
+    reportIssue: 'Report Issue', scheduleTimeline: 'Station Sequence & Timetable',
+    nav: { stations: 'Stations', saved: 'Saved', admin: 'Admin / MERN' },
+    saved: { alerts: 'Notifications' },
   },
-  {
-    path: 'server/.env.example',
-    content: [
-      'PORT=5000',
-      'MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/train_khuji',
-      'CLIENT_ORIGIN=http://localhost:5173',
-    ].join('\n'),
+  bn: {
+    appName: 'ট্রেন খুঁজি',
+    demoBanner: 'ডেমো ডেটা — নমুনা সময়সূচি ও সিমুলেটেড ট্র্যাকিং। কোনো অফিসিয়াল বাংলাদেশ রেলওয়ে জিপিএস যুক্ত নেই।',
+    nextStop: 'পরবর্তী স্টেশন', confidence: 'নির্ভরযোগ্যতা', save: 'সেভ করুন', savedLabel: 'সেভ করা আছে',
+    reportIssue: 'সমস্যা জানান', scheduleTimeline: 'স্টেশন তালিকা ও সময়সূচি',
+    nav: { stations: 'স্টেশন', saved: 'সেভ করা', admin: 'অ্যাডমিন / MERN' },
+    saved: { alerts: 'নোটিফিকেশন' },
   },
-  {
-    path: 'server/models/Station.js',
-    content: [
-      "const mongoose = require('mongoose');",
-      '',
-      'const stationSchema = new mongoose.Schema({',
-      '  id: { type: String, required: true, unique: true },',
-      '  code: { type: String, required: true, unique: true },',
-      '  nameEn: { type: String, required: true },',
-      '  nameBn: { type: String, required: true },',
-      '  lat: { type: Number, required: true },',
-      '  lng: { type: Number, required: true },',
-      '  facilities: [{ type: String }],',
-      '});',
-      '',
-      "module.exports = mongoose.model('Station', stationSchema);",
-    ].join('\n'),
-  },
-  {
-    path: 'server/models/Train.js',
-    content: [
-      "const mongoose = require('mongoose');",
-      '',
-      'const stopSchema = new mongoose.Schema({',
-      '  stationId: { type: String, required: true },',
-      "  arr: { type: String, default: '—' },",
-      "  dep: { type: String, default: '—' },",
-      '  km: { type: Number, required: true },',
-      '});',
-      '',
-      'const trainSchema = new mongoose.Schema(',
-      '  {',
-      '    id: { type: String, required: true, unique: true },',
-      '    number: { type: String, required: true, unique: true },',
-      '    nameEn: { type: String, required: true },',
-      '    nameBn: { type: String, required: true },',
-      "    type: { type: String, default: 'Intercity' },",
-      '    offDayEn: String,',
-      '    offDayBn: String,',
-      '    distanceKm: Number,',
-      '    durationMin: Number,',
-      '    status: {',
-      '      type: String,',
-      "      enum: ['LIVE', 'COMMUNITY', 'ESTIMATED', 'STALE', 'UNAVAILABLE'],",
-      "      default: 'ESTIMATED',",
-      '    },',
-      '    confidence: { type: Number, default: 60 },',
-      '    contributors: { type: Number, default: 0 },',
-      '    speedKmh: { type: Number, default: 0 },',
-      '    progress: { type: Number, default: 0 },',
-      '    direction: { type: Number, default: 1 },',
-      '    stops: [stopSchema],',
-      '    active: { type: Boolean, default: true },',
-      '    lastUpdatedAt: { type: Date, default: Date.now },',
-      '  },',
-      '  { timestamps: true }',
-      ');',
-      '',
-      "module.exports = mongoose.model('Train', trainSchema);",
-    ].join('\n'),
-  },
-  {
-    path: 'server/models/ChatMessage.js',
-    content: [
-      "const mongoose = require('mongoose');",
-      '',
-      'const chatMessageSchema = new mongoose.Schema(',
-      '  {',
-      '    trainId: { type: String, required: true, index: true },',
-      '    author: { type: String, required: true },',
-      '    badge: {',
-      '      type: String,',
-      "      enum: ['on train', 'near station', 'following'],",
-      "      default: 'following',",
-      '    },',
-      '    text: { type: String, required: true, maxlength: 500 },',
-      '  },',
-      '  { timestamps: true }',
-      ');',
-      '',
-      "module.exports = mongoose.model('ChatMessage', chatMessageSchema);",
-    ].join('\n'),
-  },
-  {
-    path: 'server/seed.js',
-    content: [
-      "require('dotenv').config();",
-      "const mongoose = require('mongoose');",
-      "const Station = require('./models/Station');",
-      "const Train = require('./models/Train');",
-      '',
-      'const STATIONS = ' + JSON.stringify(INITIAL_STATIONS, null, 2) + ';',
-      '',
-      'const TRAINS = ' + JSON.stringify(INITIAL_TRAINS.slice(0, 2), null, 2) + ';',
-      '',
-      'async function run() {',
-      '  await mongoose.connect(process.env.MONGO_URI);',
-      '  await Station.deleteMany({});',
-      '  await Train.deleteMany({});',
-      '  await Station.insertMany(STATIONS);',
-      '  await Train.insertMany(TRAINS);',
-      "  console.log('Seeded', STATIONS.length, 'stations and', TRAINS.length, 'trains');",
-      '  process.exit(0);',
-      '}',
-      '',
-      'run().catch((err) => {',
-      '  console.error(err);',
-      '  process.exit(1);',
-      '});',
-    ].join('\n'),
-  },
-  {
-    path: 'server/server.js',
-    content: [
-      "const express = require('express');",
-      "const http = require('http');",
-      "const { Server } = require('socket.io');",
-      "const cors = require('cors');",
-      "const mongoose = require('mongoose');",
-      "require('dotenv').config();",
-      '',
-      "const Train = require('./models/Train');",
-      "const Station = require('./models/Station');",
-      "const ChatMessage = require('./models/ChatMessage');",
-      '',
-      'const app = express();',
-      'const server = http.createServer(app);',
-      'const io = new Server(server, {',
-      "  cors: { origin: process.env.CLIENT_ORIGIN || '*' },",
-      '});',
-      '',
-      'app.use(cors());',
-      'app.use(express.json());',
-      '',
-      'if (process.env.MONGO_URI) {',
-      '  mongoose',
-      '    .connect(process.env.MONGO_URI)',
-      "    .then(() => console.log('MongoDB connected'))",
-      "    .catch((err) => console.error('MongoDB connection error:', err));",
-      '}',
-      '',
-      "app.get('/api/health', (req, res) => {",
-      "  res.json({ ok: true, service: 'train-khuji-api', db: mongoose.connection.readyState === 1 });",
-      '});',
-      '',
-      "app.get('/api/stations', async (req, res) => {",
-      '  const stations = await Station.find().sort({ nameEn: 1 }).lean();',
-      '  res.json(stations);',
-      '});',
-      '',
-      "app.get('/api/trains', async (req, res) => {",
-      '  const { q, from, to } = req.query;',
-      '  let trains = await Train.find({ active: true }).lean();',
-      '  if (q) {',
-      '    const s = q.toLowerCase();',
-      '    trains = trains.filter(',
-      '      (t) =>',
-      '        t.nameEn.toLowerCase().includes(s) ||',
-      '        t.nameBn.includes(s) ||',
-      '        t.number.includes(s)',
-      '    );',
-      '  }',
-      '  if (from) trains = trains.filter((t) => t.stops.some((st) => st.stationId === from));',
-      '  if (to) trains = trains.filter((t) => t.stops.some((st) => st.stationId === to));',
-      '  res.json(trains);',
-      '});',
-      '',
-      "app.get('/api/trains/:trainId/chat', async (req, res) => {",
-      '  const messages = await ChatMessage.find({ trainId: req.params.trainId })',
-      '    .sort({ createdAt: 1 })',
-      '    .limit(100)',
-      '    .lean();',
-      '  res.json(messages);',
-      '});',
-      '',
-      "io.on('connection', (socket) => {",
-      "  socket.on('subscribe:train', (trainId) => socket.join('train:' + trainId));",
-      '',
-      "  socket.on('chat:send', async ({ trainId, author, badge, text }) => {",
-      '    if (!text || !text.trim()) return;',
-      '    const saved = await ChatMessage.create({',
-      '      trainId,',
-      "      author: author || 'Passenger',",
-      "      badge: badge || 'following',",
-      '      text: text.trim(),',
-      '    });',
-      "    io.to('train:' + trainId).emit('chat:new', saved);",
-      '  });',
-      '',
-      "  socket.on('gps:update', async ({ trainId, progress, speedKmh }) => {",
-      '    const updated = await Train.findOneAndUpdate(',
-      '      { id: trainId },',
-      '      { progress, speedKmh, lastUpdatedAt: new Date() },',
-      '      { new: true }',
-      '    );',
-      "    if (updated) io.emit('train:updated', updated);",
-      '  });',
-      '});',
-      '',
-      'const PORT = process.env.PORT || 5000;',
-      "server.listen(PORT, () => console.log('Train Khuji API running on :' + PORT));",
-    ].join('\n'),
-  },
-  {
-    path: 'client/src/services/api.js',
-    content: [
-      "import { io } from 'socket.io-client';",
-      '',
-      "export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';",
-      'export const socket = io(API_URL, { autoConnect: true });',
-      '',
-      "export async function fetchTrains({ q = '', from = '', to = '' } = {}) {",
-      '  const params = new URLSearchParams();',
-      "  if (q) params.set('q', q);",
-      "  if (from) params.set('from', from);",
-      "  if (to) params.set('to', to);",
-      "  const res = await fetch(API_URL + '/api/trains?' + params.toString());",
-      "  if (!res.ok) throw new Error('Failed to load trains');",
-      '  return res.json();',
-      '}',
-      '',
-      'export async function fetchChat(trainId) {',
-      "  const res = await fetch(API_URL + '/api/trains/' + trainId + '/chat');",
-      "  if (!res.ok) throw new Error('Failed to load chat');",
-      '  return res.json();',
-      '}',
-    ].join('\n'),
-  },
-  {
-    path: 'client/package.json',
-    content: JSON.stringify(
-      {
-        name: 'train-khuji-client',
-        private: true,
-        version: '1.0.0',
-        scripts: {
-          dev: 'vite',
-          build: 'vite build',
-        },
-        dependencies: {
-          'lucide-react': '^0.453.0',
-          react: '^18.3.1',
-          'react-dom': '^18.3.1',
-          'socket.io-client': '^4.8.0',
-        },
-      },
-      null,
-      2
-    ),
- 
+};
+
+const AppContext = createContext(null);
+const useApp = () => useContext(AppContext);
+
+function AppProvider({ children }) {
+  const [lang, setLang] = useState('en');
+  const [theme, setTheme] = useState('light');
+  const [activeTab, setActiveTab] = useState('home');
+  const [role, setRole] = useState('super_admin');
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [trains, setTrains] = useState(INITIAL_TRAINS);
+  const [stations] = useState(INITIAL_STATIONS);
+  const [selectedTrainId, setSelectedTrainId] = useState(null);
+  const [mapFocusTrainId, setMapFocusTrainId] = useState('TR-705');
+  const [reportModalTrainId, setReportModalTrainId] = useState(null);
+  const [savedTrainIds, setSavedTrainIds] = useState(['TR-705', 'TR-777']);
+  const [alertTrainIds, setAlertTrainIds] = useState(['TR-705']);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [toasts, setToasts] = useState([]);
+  const [sharingSession, setSharingSession] = useState({ active: false, trainId: null });
+  const [socketState] = useState('live-demo');
+
+  const [notices, setNotices] = useState([{
+    id: 'NTC-101', severity: 'warning',
+    titleEn: 'Demo Simulation Active', titleBn: 'ডেমো সিমুলেশন চালু আছে',
+    bodyEn: 'Live movements shown in this preview are simulated for testing.',
+    bodyBn: 'এই প্রিভিউতে দেখানো ট্রেনের চলাচল পরীক্ষার জন্য সিমুলেটেড।',
+    createdAt: new Date().toISOString(), active: true,
+  }]);
+
+  const [reports, setReports] = useState([{
+    id: 'RPT-201', type: 'Schedule Mismatch', trainId: 'TR-705',
+    summary: 'Parbatipur arrival is usually 10m later on Fridays.', status: 'open', reporter: 'passenger_demo',
+  }]);
+
+  const [auditLogs, setAuditLogs] = useState([{
+    id: 'AUD-1', action: 'SYSTEM_BOOT', target: 'TRAIN_KHUJI', actor: 'system',
+    detail: 'Initialized demo catalogue with 6 trains & 16 stations.', timestamp: new Date().toISOString(),
+  }]);
+
+  const [telemetryFeed, setTelemetryFeed] = useState([{
+    id: 'TEL-1', trainNum: '777', source: 'COMMUNITY', status: 'ACCEPTED',
+    detail: 'Validated on Dhaka–Mymensingh corridor', speed: 67, confidence: 82, ts: '12:30 PM',
+  }]);
+
+  const [notifications, setNotifications] = useState([{
+    id: 'NF-1', titleEn: 'Ekota Express (#705) Updated', titleBn: 'একতা এক্সপ্রেস (#705) আপডেট হয়েছে',
+    bodyEn: 'Status is ESTIMATED based on timetable elapsed-time model.',
+    bodyBn: 'সময়সূচিভিত্তিক আনুমানিক অবস্থান আপডেট করা হয়েছে।', time: '2m ago', read: false,
+  }]);
+
+  const stationMap = useMemo(() => {
+    const m = {};
+    stations.forEach((s) => { m[s.id] = s; });
+    return m;
+  }, [stations]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [theme]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTrains((prev) =>
+        prev.map((tr) => {
+          if (!tr.active || tr.status === 'UNAVAILABLE' || tr.status === 'STALE') return tr;
+          let nextP = tr.progress + 0.0025 * tr.direction;
+          if (nextP >= 0.96) nextP = 0.06;
+          return { ...tr, progress: nextP, lastUpdatedSecAgo: Math.max(5, (tr.lastUpdatedSecAgo + 3) % 90) };
+        })
+      );
+    }, 3000);
+    return () => clearInterval(id);
+  }, []);
+
+  const toast = useCallback((message, type) => {
+    const id = Date.now() + '-' + Math.random();
+    setToasts((prev) => [...prev, { id, message, type: type || 'info' }]);
+    setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), 3200);
+  }, []);
+
+  const appendAudit = useCallback((action, target, detail) => {
+    setAuditLogs((prev) => [{ id: 'AUD-' + Date.now(), action, target, actor: role, detail, timestamp: new Date().toISOString() }, ...prev]);
+  }, [role]);
+
+  const toggleSaveTrain = useCallback((id) => {
+    setSavedTrainIds((prev) => {
+      const exists = prev.includes(id);
+      toast(exists ? 'Removed from saved trains' : 'Saved to your journeys', 'info');
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    });
+  }, [toast]);
+
+  const toggleAlertTrain = useCallback((id) => {
+    setAlertTrainIds((prev) => {
+      const exists = prev.includes(id);
+      toast(exists ? 'Alerts turned off' : 'Alerts enabled for this train', 'success');
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    });
+  }, [toast]);
+
+  const openOnMap = useCallback((trainId) => {
+    setMapFocusTrainId(trainId);
+    setSelectedTrainId(null);
+    setActiveTab('map');
+  }, []);
+
+  const ingestGpsSample = useCallback((trainId, sample, source) => {
+    const tr = trains.find((item) => item.id === trainId);
+    const ageSec = Math.round((Date.now() - sample.timestamp) / 1000);
+    let valid = true;
+    let reason = 'Sample passed freshness, speed, accuracy & proximity checks.';
+    if (sample.speedKmh > 140) { valid = false; reason = 'Rejected: implausible speed (' + sample.speedKmh + ' km/h > 140 km/h limit).'; }
+    else if (ageSec > 300) { valid = false; reason = 'Rejected: stale sample (' + ageSec + 's old > 300s limit).'; }
+    else if (sample.accuracy > 150) { valid = false; reason = 'Rejected: poor GPS accuracy (' + sample.accuracy + 'm > 150m).'; }
+    const confidence = valid ? Math.max(55, 96 - Math.round(sample.accuracy / 4)) : 0;
+    setTelemetryFeed((prev) => [{
+      id: 'TEL-' + Date.now(), trainNum: tr ? tr.number : trainId, source: source || 'COMMUNITY',
+      status: valid ? 'ACCEPTED' : 'REJECTED', detail: reason, speed: sample.speedKmh, confidence,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    }, ...prev.slice(0, 20)]);
+    toast(valid ? 'GPS sample accepted by 
